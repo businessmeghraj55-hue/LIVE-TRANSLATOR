@@ -22,7 +22,9 @@ jobs:
       - name: Download Sherpa-ONNX AAR and Setup Project
         run: |
           mkdir -p app/libs
-          curl -L -o app/libs/sherpa-onnx.aar "https://github.com"
+          AAR_URL=$(curl -s https://github.com | grep -oE 'https://[^"]+\.aar' | head -n 1)
+          echo "Downloading AAR from: $AAR_URL"
+          curl -L -f -o app/libs/sherpa-onnx.aar "$AAR_URL"
           
           python3 -c '
           import os, shutil, re
