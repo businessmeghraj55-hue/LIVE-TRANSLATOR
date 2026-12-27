@@ -1,0 +1,20 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:background="#090B13" android:fillViewport="true" android:layout_width="match_parent" android:layout_height="match_parent">
+ <LinearLayout android:padding="20dp" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+  <TextView android:text="✦  Live Translator" android:textColor="#FFFFFF" android:textSize="25sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+  <TextView android:text="Mic, video aur media audio ko live translate karein" android:textColor="#A5ACC2" android:textSize="14sp" android:layout_marginTop="6dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+  <TextView android:text="Translation mode" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="26dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+  <RadioGroup android:id="@+id/modeGroup" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+   <RadioButton android:id="@+id/onlineMode" android:text="Online" android:textColor="#FFFFFF" android:checked="true" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+   <RadioButton android:id="@+id/offlineMode" android:text="Offline" android:textColor="#FFFFFF" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+  </RadioGroup>
+  <TextView android:text="Languages" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+  <Spinner android:id="@+id/sourceLanguage" android:layout_width="match_parent" android:layout_height="48dp" />
+  <Spinner android:id="@+id/targetLanguage" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" />
+  <Button android:id="@+id/micButton" android:text="Start microphone translation" android:textAllCaps="false" android:layout_marginTop="20dp" android:layout_width="match_parent" android:layout_height="52dp" />
+  <Button android:id="@+id/stopButton" android:text="Stop translation" android:textAllCaps="false" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="48dp" />
+  <Button android:id="@+id/mediaButton" android:text="Translate playing video/audio" android:textAllCaps="false" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="52dp" />
+  <TextView android:id="@+id/status" android:text="Ready" android:textColor="#A8F3E7" android:background="#102B2A" android:padding="14dp" android:layout_marginTop="18dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+  <ProgressBar android:id="@+id/modelProgress" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:progress="0" android:visibility="gone" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="8dp" />
+  <TextView android:id="@+id/liveText" android:text="Translated subtitles will appear here…" android:textColor="#FFFFFF" android:textSize="20sp" android:gravity="center" android:padding="24dp" android:layout_marginTop="16dp" android:background="#171B2C" android:minHeight="160dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+ </LinearLayout>
+</ScrollView>

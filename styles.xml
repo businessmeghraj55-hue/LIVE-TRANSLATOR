@@ -1,0 +1,1 @@
+<resources><style name="Theme.LiveTranslator" parent="Theme.Material3.DayNight.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:colorAccent">#8B5CF6</item><item name="android:navigationBarColor">#090B13</item><item name="android:statusBarColor">#090B13</item></style></resources>
