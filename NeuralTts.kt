@@ -35,6 +35,6 @@ class NeuralTts(private val context: Context) {
         }
     }
 
-    private fun create(dir: File): OfflineTts { val model = dir.walkTopDown().first { it.isFile && it.extension == "onnx" && !it.name.contains("espeak") }; val tokens = dir.walkTopDown().firstOrNull { it.isFile && it.name == "tokens.txt" } ?: throw IllegalStateException("TTS tokens file missing"); val lexicon = dir.walkTopDown().firstOrNull { it.isFile && it.name.startsWith("lexicon") }; val dataDir = dir.walkTopDown().firstOrNull { it.isDirectory && it.name == "espeak-ng-data" }; val config = getOfflineTtsConfig(modelDir = dir.absolutePath, modelName = model.absolutePath, lexicon = lexicon?.absolutePath ?: "", dataDir = dataDir?.absolutePath ?: "", numThreads = 2); return OfflineTts(assetManager = null, config = config) }
+    private fun create(dir: File): OfflineTts { val model = dir.walkTopDown().first { it.isFile && it.extension == "onnx" && !it.name.contains("espeak") }; val tokens = dir.walkTopDown().firstOrNull { it.isFile && it.name == "tokens.txt" } ?: throw IllegalStateException("TTS tokens file missing"); val lexicon = dir.walkTopDown().firstOrNull { it.isFile && it.name.startsWith("lexicon") }; val dataDir = dir.walkTopDown().firstOrNull { it.isDirectory && it.name == "espeak-ng-data" }; val config = getOfflineTtsConfig(modelDir = dir.absolutePath, modelName = model.absolutePath, lexicon = lexicon?.absolutePath ?: "", dataDir = dataDir?.absolutePath ?: "", numThreads = 2); return OfflineTts(null, config) }
     fun close() { engine?.release(); executor.shutdownNow() }
 }

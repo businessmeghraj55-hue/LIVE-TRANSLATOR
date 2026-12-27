@@ -24,7 +24,11 @@ class StreamingAsr(private val paths: ModelPaths, private val onText: (String, B
     init {
         val model = OnlineModelConfig(transducer = OnlineTransducerModelConfig(paths.encoder.absolutePath, paths.decoder.absolutePath, paths.joiner.absolutePath), tokens = paths.tokens.absolutePath, numThreads = 2, provider = "cpu")
         val config = OnlineRecognizerConfig(featConfig = getFeatureConfig(SAMPLE_RATE, 80), modelConfig = model, endpointConfig = EndpointConfig(EndpointRule(false, 1.0f, 0.0f), EndpointRule(true, 0.7f, 0.0f), EndpointRule(false, 0.0f, 20.0f)), enableEndpoint = true)
-        recognizer = OnlineRecognizer(assetManager = null, config = config); stream = recognizer.createStream(); vad = Vad(assetManager = null, config = vadConfig)
+        // The Sherpa-ONNX AAR exposes the second constructor parameter as p0, so use
+        // positional arguments instead of a named `config` argument.
+        recognizer = OnlineRecognizer(null, config)
+        stream = recognizer.createStream()
+        vad = Vad(null, vadConfig)
     }
 
     @Synchronized fun acceptPcm(pcm: ShortArray, count: Int) {
