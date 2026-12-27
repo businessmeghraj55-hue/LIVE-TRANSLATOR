@@ -19,20 +19,30 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Organize Android Files and Fix JVM 17 Target
+      - name: Organize Android Files and Fix Versions
         run: |
           python3 -c '
           import os, shutil, re
           os.makedirs("app/src/main/res/layout", exist_ok=True)
           os.makedirs("app/src/main/res/values", exist_ok=True)
+          
+          # चेक करें कि कौन सी build.gradle.kts ऐप की है (जिसमें android { लिखा हो)
           if os.path.exists("build.gradle.kts"):
-              shutil.move("build.gradle.kts", "app/build.gradle.kts")
+              content = open("build.gradle.kts", encoding="utf-8", errors="ignore").read()
+              if "android {" in content or "dependencies {" in content:
+                  shutil.move("build.gradle.kts", "app/build.gradle.kts")
+              else:
+                  os.remove("build.gradle.kts")
+
           if os.path.exists("app/build.gradle.kts"):
               g = open("app/build.gradle.kts", encoding="utf-8", errors="ignore").read()
+              g = re.sub(r"id\(\"com\.android\.application\"\)\s+version\s+\"[^\"]+\"\s+apply\s+false", "", g)
               g += "\nandroid {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n}\ntasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {\n    kotlinOptions {\n        jvmTarget = \"17\"\n    }\n}\n"
               open("app/build.gradle.kts", "w", encoding="utf-8").write(g)
+
           with open("build.gradle.kts", "w") as f:
-              f.write("plugins {\n    id(\"com.android.application\") version \"8.2.2\" apply false\n    id(\"org.jetbrains.kotlin.android\") version \"1.9.22\" apply false\n}\n")
+              f.write("plugins {\n    id(\"com.android.application\") version \"8.7.3\" apply false\n    id(\"org.jetbrains.kotlin.android\") version \"1.9.22\" apply false\n}\n")
+
           if os.path.exists("AndroidManifest.xml"):
               shutil.move("AndroidManifest.xml", "app/src/main/AndroidManifest.xml")
           for fname in os.listdir("."):
@@ -51,7 +61,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          gradle wrapper --gradle-version 8.5
+          gradle wrapper --gradle-version 8.9
           ./gradlew assembleDebug
 
       - name: Upload APK
