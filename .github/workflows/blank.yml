@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Organize Android Files with Python
+      - name: Organize Android Files and Fix JVM 17 Target
         run: |
           python3 -c '
           import os, shutil, re
@@ -27,6 +27,10 @@ jobs:
           os.makedirs("app/src/main/res/values", exist_ok=True)
           if os.path.exists("build.gradle.kts"):
               shutil.move("build.gradle.kts", "app/build.gradle.kts")
+          if os.path.exists("app/build.gradle.kts"):
+              g = open("app/build.gradle.kts", encoding="utf-8", errors="ignore").read()
+              g += "\nandroid {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n}\ntasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {\n    kotlinOptions {\n        jvmTarget = \"17\"\n    }\n}\n"
+              open("app/build.gradle.kts", "w", encoding="utf-8").write(g)
           with open("build.gradle.kts", "w") as f:
               f.write("plugins {\n    id(\"com.android.application\") version \"8.2.2\" apply false\n    id(\"org.jetbrains.kotlin.android\") version \"1.9.22\" apply false\n}\n")
           if os.path.exists("AndroidManifest.xml"):
