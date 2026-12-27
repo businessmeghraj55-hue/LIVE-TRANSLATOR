@@ -19,21 +19,48 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Find Project Directory and Build APK
+      - name: Organize Android Folder Structure Automatically
         run: |
-          PROJECT_DIR=$(find . -maxdepth 3 -name "settings.gradle*" -exec dirname {} \; | head -n 1)
-          echo "Found project at: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-          chmod +x gradlew || true
-          if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug
-          else
-            gradle wrapper --gradle-version 8.5
-            ./gradlew assembleDebug
+          mkdir -p app/src/main/java/com/example/livetranslator
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          
+          # Move build.gradle.kts into app/ if root settings.gradle exists
+          if [ -f "build.gradle.kts" ] && [ -f "settings.gradle.kts" ]; then
+            mv build.gradle.kts app/build.gradle.kts || true
+            cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.2.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.22" apply false
+          }
+          EOF
           fi
+
+          # Move Manifest, Kotlin, and XML files to proper Android folders
+          [ -f "AndroidManifest.xml" ] && mv AndroidManifest.xml app/src/main/
+          for f in *.kt; do
+            if [ -f "$f" ]; then
+              PKG=$(grep -m 1 "^package " "$f" | awk '{print $2}' | tr -d '\r' | tr '.' '/')
+              if [ -n "$PKG" ]; then
+                mkdir -p "app/src/main/java/$PKG"
+                mv "$f" "app/src/main/java/$PKG/"
+              else
+                mv "$f" "app/src/main/java/com/example/livetranslator/"
+              fi
+            fi
+          done
+          [ -f "activity_main.xml" ] && mv activity_main.xml app/src/main/res/layout/
+          [ -f "styles.xml" ] && mv styles.xml app/src/main/res/values/
+          [ -f "strings.xml" ] && mv strings.xml app/src/main/res/values/
+          [ -f "colors.xml" ] && mv colors.xml app/src/main/res/values/
+
+      - name: Build Debug APK
+        run: |
+          gradle wrapper --gradle-version 8.5
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AndroidLiveTranslator-APK
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: app/build/outputs/apk/debug/*.apk
