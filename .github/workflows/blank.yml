@@ -20,12 +20,10 @@ jobs:
           distribution: 'temurin'
 
       - name: Download Sherpa-ONNX AAR and Setup Project
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p app/libs
-          gh release download -R k2-fsa/sherpa-onnx -p "*.aar" -D app/libs/ --clobber
-          ls -lh app/libs/
+          curl -L -f -o app/libs/sherpa-onnx.aar "https://github.com"
+          ls -lh app/libs/sherpa-onnx.aar
           
           python3 -c '
           import os, shutil, re
