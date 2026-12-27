@@ -19,29 +19,77 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Organize Android Files and Fix Versions
+      - name: Setup Complete Android Project and Dependencies
         run: |
           python3 -c '
           import os, shutil, re
           os.makedirs("app/src/main/res/layout", exist_ok=True)
           os.makedirs("app/src/main/res/values", exist_ok=True)
-          
-          # चेक करें कि कौन सी build.gradle.kts ऐप की है (जिसमें android { लिखा हो)
-          if os.path.exists("build.gradle.kts"):
-              content = open("build.gradle.kts", encoding="utf-8", errors="ignore").read()
-              if "android {" in content or "dependencies {" in content:
-                  shutil.move("build.gradle.kts", "app/build.gradle.kts")
-              else:
-                  os.remove("build.gradle.kts")
 
-          if os.path.exists("app/build.gradle.kts"):
-              g = open("app/build.gradle.kts", encoding="utf-8", errors="ignore").read()
-              g = re.sub(r"id\(\"com\.android\.application\"\)\s+version\s+\"[^\"]+\"\s+apply\s+false", "", g)
-              g += "\nandroid {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n}\ntasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {\n    kotlinOptions {\n        jvmTarget = \"17\"\n    }\n}\n"
-              open("app/build.gradle.kts", "w", encoding="utf-8").write(g)
-
+          # Write Root build.gradle.kts
           with open("build.gradle.kts", "w") as f:
               f.write("plugins {\n    id(\"com.android.application\") version \"8.7.3\" apply false\n    id(\"org.jetbrains.kotlin.android\") version \"1.9.22\" apply false\n}\n")
+
+          # Write Settings Gradle
+          with open("settings.gradle.kts", "w") as f:
+              f.write("pluginManagement {\n    repositories {\n        google()\n        mavenCentral()\n        gradlePluginPortal()\n    }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories {\n        google()\n        mavenCentral()\n        maven { url = uri(\"https://jitpack.io\") }\n    }\n}\nrootProject.name = \"LiveTranslator\"\ninclude(\":app\")\n")
+
+          # Detect package name from MainActivity.kt
+          pkg_name = "com.vira.livetranslator"
+          if os.path.exists("MainActivity.kt"):
+              c = open("MainActivity.kt", encoding="utf-8", errors="ignore").read()
+              m = re.search(r"^package\s+([\w\.]+)", c, re.M)
+              if m: pkg_name = m.group(1)
+
+          # Write complete app/build.gradle.kts
+          app_gradle = f"""plugins {{
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }}
+
+          android {{
+              namespace = "{pkg_name}"
+              compileSdk = 34
+
+              defaultConfig {{
+                  applicationId = "{pkg_name}"
+                  minSdk = 29
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }}
+
+              buildTypes {{
+                  release {{
+                      isMinifyEnabled = false
+                  }}
+              }}
+              compileOptions {{
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }}
+              kotlinOptions {{
+                  jvmTarget = "17"
+              }}
+              buildFeatures {{
+                  viewBinding = true
+              }}
+          }}
+
+          dependencies {{
+              implementation("androidx.core:core-ktx:1.12.0")
+              implementation("androidx.appcompat:appcompat:1.6.1")
+              implementation("com.google.android.material:material:1.11.0")
+              implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+              implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+              implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+              implementation("com.google.mlkit:translate:17.0.2")
+              implementation("com.google.mediapipe:tasks-genai:0.10.14")
+              implementation("com.github.k2-fsa:sherpa-onnx:v1.10.30")
+          }}
+          """
+          with open("app/build.gradle.kts", "w") as f:
+              f.write(app_gradle)
 
           if os.path.exists("AndroidManifest.xml"):
               shutil.move("AndroidManifest.xml", "app/src/main/AndroidManifest.xml")
@@ -49,7 +97,7 @@ jobs:
               if fname.endswith(".kt"):
                   content = open(fname, encoding="utf-8", errors="ignore").read()
                   m = re.search(r"^package\s+([\w\.]+)", content, re.M)
-                  pkg = m.group(1).replace(".", "/") if m else "com/example/livetranslator"
+                  pkg = m.group(1).replace(".", "/") if m else "com/vira/livetranslator"
                   dest = os.path.join("app/src/main/java", pkg)
                   os.makedirs(dest, exist_ok=True)
                   shutil.move(fname, os.path.join(dest, fname))
