@@ -19,11 +19,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Download Sherpa-ONNX AAR and Setup Project
+      - name: Download Verified Sherpa-ONNX AAR and Setup Project
         run: |
           mkdir -p app/libs
-          curl -L -f -o app/libs/sherpa-onnx.aar "https://github.com"
-          ls -lh app/libs/sherpa-onnx.aar
+          curl -L -f -o app/libs/sherpa-onnx.aar "https://huggingface.co/csukuangfj/sherpa-onnx-libs/resolve/3143e8c6566a5e07d9ebb9c74b9dbb5e7c692613/android/aar/sherpa-onnx-1.10.44.aar"
           
           python3 -c '
           import os, shutil, re
@@ -34,7 +33,7 @@ jobs:
               f.write("plugins {\n    id(\"com.android.application\") version \"8.7.3\" apply false\n    id(\"org.jetbrains.kotlin.android\") version \"1.9.22\" apply false\n}\n")
 
           with open("settings.gradle.kts", "w") as f:
-              f.write("pluginManagement {\n    repositories {\n        google()\n        mavenCentral()\n        gradlePluginPortal()\n    }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories {\n        google()\n        mavenCentral()\n    }\n}\nrootProject.name = \"LiveTranslator\"\ninclude(\":app\")\n")
+              f.write("pluginManagement {\n    repositories {\n        google()\n        mavenCentral()\n        gradlePluginPortal()\n    }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories {\n        google()\n        mavenCentral()\n        maven { url = uri(\"https://jitpack.io\") }\n    }\n}\nrootProject.name = \"LiveTranslator\"\ninclude(\":app\")\n")
 
           pkg_name = "com.vira.livetranslator"
           if os.path.exists("MainActivity.kt"):
